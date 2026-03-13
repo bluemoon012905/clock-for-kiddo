@@ -8,22 +8,140 @@
 </head>
 <body>
   <main class="app-shell">
-    <section class="clock-card" aria-labelledby="clock-title">
-      <p class="eyebrow">Clock Simulator</p>
-      <h1 id="clock-title">What time is it now?</h1>
-      <div class="clock-display" aria-live="polite">
-        <span id="time-display">12:00</span>
-        <span id="period-display">AM</span>
-      </div>
-      <p class="clock-note">Tap a button to move the clock forward.</p>
+    <section class="clock-card" aria-labelledby="app-title">
+      <p class="eyebrow">Clock Practice</p>
+      <h1 id="app-title">Choose how to practice telling time.</h1>
 
-      <div class="controls" aria-label="Clock controls">
-        <button type="button" class="time-button" data-minutes="15">+15 min</button>
-        <button type="button" class="time-button" data-minutes="30">+30 min</button>
-        <button type="button" class="time-button" data-minutes="60">+1 hour</button>
-      </div>
+      <section class="screen is-active" id="screen-menu" aria-labelledby="menu-title">
+        <h2 class="screen-title" id="menu-title">Pick a mode</h2>
+        <div class="mode-grid">
+          <button type="button" class="mode-button" data-go-screen="exploration">
+            <strong>Exploration</strong>
+            <span>Move the clock one minute at a time and watch the hands change.</span>
+          </button>
+          <button type="button" class="mode-button" data-go-screen="problem">
+            <strong>Problem</strong>
+            <span>Read one clock and type the time.</span>
+          </button>
+          <button type="button" class="mode-button" data-go-screen="test">
+            <strong>Test</strong>
+            <span>Answer 10 clocks and see your speed and accuracy.</span>
+          </button>
+        </div>
+      </section>
 
-      <button type="button" class="reset-button" id="reset-button">Reset to 12:00</button>
+      <section class="screen" id="screen-exploration" aria-labelledby="exploration-title" hidden>
+        <div class="screen-header">
+          <h2 class="screen-title" id="exploration-title">Exploration</h2>
+          <button type="button" class="secondary-button" data-go-screen="menu">Back</button>
+        </div>
+
+        <div class="clock-display">
+          <div class="clock-face" id="exploration-clock" role="img" aria-live="polite" aria-label="12:00 AM"></div>
+          <p class="clock-readout">
+            <span id="exploration-time">12:00</span>
+            <span id="exploration-period">AM</span>
+          </p>
+        </div>
+
+        <p class="clock-note">Tap a button to move the clock forward by the minute or hour.</p>
+
+        <div class="controls" aria-label="Exploration controls">
+          <button type="button" class="time-button" data-exploration-minutes="1">+1 min</button>
+          <button type="button" class="time-button" data-exploration-minutes="15">+15 min</button>
+          <button type="button" class="time-button" data-exploration-minutes="30">+30 min</button>
+          <button type="button" class="time-button" data-exploration-minutes="60">+1 hour</button>
+        </div>
+
+        <button type="button" class="reset-button" id="exploration-reset">Reset to 12:00</button>
+      </section>
+
+      <section class="screen" id="screen-problem" aria-labelledby="problem-title" hidden>
+        <div class="screen-header">
+          <h2 class="screen-title" id="problem-title">Problem</h2>
+          <button type="button" class="secondary-button" data-go-screen="menu">Back</button>
+        </div>
+
+        <div class="clock-display">
+          <div class="clock-face" id="problem-clock" role="img" aria-live="polite" aria-label="Clock problem"></div>
+        </div>
+
+        <p class="clock-note">What time does the clock show?</p>
+
+        <form class="answer-form" id="problem-form">
+          <label class="answer-field">
+            <span>Hour</span>
+            <input id="problem-hour" name="hour" type="number" min="1" max="12" inputmode="numeric" required>
+          </label>
+          <label class="answer-field">
+            <span>Minute</span>
+            <input id="problem-minute" name="minute" type="number" min="0" max="59" inputmode="numeric" required>
+          </label>
+          <label class="answer-field">
+            <span>AM / PM</span>
+            <select id="problem-period" name="period">
+              <option value="AM">AM</option>
+              <option value="PM">PM</option>
+            </select>
+          </label>
+          <button type="submit" class="time-button answer-submit">Check answer</button>
+        </form>
+
+        <p class="feedback" id="problem-feedback" aria-live="polite"></p>
+
+        <div class="inline-actions">
+          <button type="button" class="secondary-button" id="problem-next">New problem</button>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-test" aria-labelledby="test-title" hidden>
+        <div class="screen-header">
+          <h2 class="screen-title" id="test-title">Test</h2>
+          <button type="button" class="secondary-button" data-go-screen="menu">Back</button>
+        </div>
+
+        <div id="test-quiz">
+          <p class="test-stats">
+            <span id="test-progress">Question 1 of 10</span>
+            <span id="test-timer">Time: 0.0s</span>
+          </p>
+
+          <div class="clock-display">
+            <div class="clock-face" id="test-clock" role="img" aria-live="polite" aria-label="Clock test question"></div>
+          </div>
+
+          <form class="answer-form" id="test-form">
+            <label class="answer-field">
+              <span>Hour</span>
+              <input id="test-hour" name="hour" type="number" min="1" max="12" inputmode="numeric" required>
+            </label>
+            <label class="answer-field">
+              <span>Minute</span>
+              <input id="test-minute" name="minute" type="number" min="0" max="59" inputmode="numeric" required>
+            </label>
+            <label class="answer-field">
+              <span>AM / PM</span>
+              <select id="test-period" name="period">
+                <option value="AM">AM</option>
+                <option value="PM">PM</option>
+              </select>
+            </label>
+            <button type="submit" class="time-button answer-submit">Submit answer</button>
+          </form>
+
+          <p class="feedback" id="test-feedback" aria-live="polite"></p>
+        </div>
+
+        <div class="test-results" id="test-results" hidden>
+          <p class="result-number" id="test-accuracy">Accuracy: 0%</p>
+          <p class="result-number" id="test-total-time">Time spent: 0.0s</p>
+          <p class="clock-note" id="test-summary">Try again to beat your score.</p>
+          <div class="inline-actions">
+            <button type="button" class="time-button" id="test-restart">Restart test</button>
+            <button type="button" class="secondary-button" data-go-screen="menu">Back</button>
+          </div>
+        </div>
+      </section>
     </section>
   </main>
 

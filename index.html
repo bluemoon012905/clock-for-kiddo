@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clock for Kiddo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="clock-card" aria-labelledby="clock-title">
+      <p class="eyebrow">Clock Simulator</p>
+      <h1 id="clock-title">What time is it now?</h1>
+      <div class="clock-display" aria-live="polite">
+        <span id="time-display">12:00</span>
+        <span id="period-display">AM</span>
+      </div>
+      <p class="clock-note">Tap a button to move the clock forward.</p>
+
+      <div class="controls" aria-label="Clock controls">
+        <button type="button" class="time-button" data-minutes="15">+15 min</button>
+        <button type="button" class="time-button" data-minutes="30">+30 min</button>
+        <button type="button" class="time-button" data-minutes="60">+1 hour</button>
+      </div>
+
+      <button type="button" class="reset-button" id="reset-button">Reset to 12:00</button>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

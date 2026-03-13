@@ -14,7 +14,6 @@ const navigationButtons = document.querySelectorAll("[data-go-screen]");
 
 const explorationClock = createClock(document.getElementById("exploration-clock"), {
   timeDisplay: document.getElementById("exploration-time"),
-  periodDisplay: document.getElementById("exploration-period"),
 });
 const problemClock = createClock(document.getElementById("problem-clock"));
 const testClock = createClock(document.getElementById("test-clock"));
@@ -25,7 +24,6 @@ const explorationResetButton = document.getElementById("exploration-reset");
 const problemForm = document.getElementById("problem-form");
 const problemHourInput = document.getElementById("problem-hour");
 const problemMinuteInput = document.getElementById("problem-minute");
-const problemPeriodInput = document.getElementById("problem-period");
 const problemFeedback = document.getElementById("problem-feedback");
 const problemNextButton = document.getElementById("problem-next");
 
@@ -33,7 +31,6 @@ const testQuiz = document.getElementById("test-quiz");
 const testForm = document.getElementById("test-form");
 const testHourInput = document.getElementById("test-hour");
 const testMinuteInput = document.getElementById("test-minute");
-const testPeriodInput = document.getElementById("test-period");
 const testFeedback = document.getElementById("test-feedback");
 const testProgress = document.getElementById("test-progress");
 const testTimer = document.getElementById("test-timer");
@@ -107,7 +104,6 @@ function createClock(container, options = {}) {
     hourHand,
     minuteHand,
     timeDisplay: options.timeDisplay ?? null,
-    periodDisplay: options.periodDisplay ?? null,
   };
 }
 
@@ -124,19 +120,15 @@ function renderClock(clock, totalMinutes) {
     clock.timeDisplay.textContent = formatted.time;
   }
 
-  if (clock.periodDisplay) {
-    clock.periodDisplay.textContent = formatted.period;
-  }
 }
 
 function randomMinutes() {
   return Math.floor(Math.random() * MINUTES_PER_DAY);
 }
 
-function parseAnswer(hourInput, minuteInput, periodInput) {
+function parseAnswer(hourInput, minuteInput) {
   const rawHour = Number(hourInput.value);
   const rawMinute = Number(minuteInput.value);
-  const period = periodInput.value;
 
   if (!Number.isInteger(rawHour) || rawHour < 1 || rawHour > 12) {
     return { valid: false, message: "Enter an hour from 1 to 12." };
@@ -146,12 +138,10 @@ function parseAnswer(hourInput, minuteInput, periodInput) {
     return { valid: false, message: "Enter a minute from 0 to 59." };
   }
 
-  const hours24 = (rawHour % 12) + (period === "PM" ? 12 : 0);
-
   return {
     valid: true,
-    totalMinutes: hours24 * 60 + rawMinute,
-    text: `${rawHour}:${String(rawMinute).padStart(2, "0")} ${period}`,
+    hours12: rawHour,
+    minutes: rawMinute,
   };
 }
 
@@ -295,20 +285,20 @@ explorationResetButton.addEventListener("click", () => {
 problemForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
-  const answer = parseAnswer(problemHourInput, problemMinuteInput, problemPeriodInput);
+  const answer = parseAnswer(problemHourInput, problemMinuteInput);
 
   if (!answer.valid) {
     showProblemFeedback(answer.message, false);
     return;
   }
 
-  const isCorrect = normalizeMinutes(answer.totalMinutes) === problemMinutes;
   const correctTime = formatTime(problemMinutes);
+  const isCorrect = answer.hours12 === correctTime.hours12 && answer.minutes === correctTime.minutes;
 
   if (isCorrect) {
-    showProblemFeedback(`Correct. The clock shows ${correctTime.time} ${correctTime.period}.`, true);
+    showProblemFeedback(`Correct. The clock shows ${correctTime.time}.`, true);
   } else {
-    showProblemFeedback(`Not quite. The clock shows ${correctTime.time} ${correctTime.period}.`, false);
+    showProblemFeedback(`Not quite. The clock shows ${correctTime.time}.`, false);
   }
 });
 
@@ -319,7 +309,7 @@ problemNextButton.addEventListener("click", () => {
 testForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
-  const answer = parseAnswer(testHourInput, testMinuteInput, testPeriodInput);
+  const answer = parseAnswer(testHourInput, testMinuteInput);
 
   if (!answer.valid) {
     testFeedback.textContent = answer.message;
@@ -327,7 +317,8 @@ testForm.addEventListener("submit", (event) => {
     return;
   }
 
-  const isCorrect = normalizeMinutes(answer.totalMinutes) === testMinutes;
+  const correctTime = formatTime(testMinutes);
+  const isCorrect = answer.hours12 === correctTime.hours12 && answer.minutes === correctTime.minutes;
 
   if (isCorrect) {
     testCorrectCount += 1;

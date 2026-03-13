@@ -40,7 +40,6 @@
           <div class="clock-face" id="exploration-clock" role="img" aria-live="polite" aria-label="12:00 AM"></div>
           <p class="clock-readout">
             <span id="exploration-time">12:00</span>
-            <span id="exploration-period">AM</span>
           </p>
         </div>
 
@@ -77,13 +76,6 @@
             <span>Minute</span>
             <input id="problem-minute" name="minute" type="number" min="0" max="59" inputmode="numeric" required>
           </label>
-          <label class="answer-field">
-            <span>AM / PM</span>
-            <select id="problem-period" name="period">
-              <option value="AM">AM</option>
-              <option value="PM">PM</option>
-            </select>
-          </label>
           <button type="submit" class="time-button answer-submit">Check answer</button>
         </form>
 
@@ -118,13 +110,6 @@
             <label class="answer-field">
               <span>Minute</span>
               <input id="test-minute" name="minute" type="number" min="0" max="59" inputmode="numeric" required>
-            </label>
-            <label class="answer-field">
-              <span>AM / PM</span>
-              <select id="test-period" name="period">
-                <option value="AM">AM</option>
-                <option value="PM">PM</option>
-              </select>
             </label>
             <button type="submit" class="time-button answer-submit">Submit answer</button>
           </form>

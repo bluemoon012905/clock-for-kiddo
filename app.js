@@ -38,6 +38,7 @@ const testResults = document.getElementById("test-results");
 const testAccuracy = document.getElementById("test-accuracy");
 const testTotalTime = document.getElementById("test-total-time");
 const testSummary = document.getElementById("test-summary");
+const testReview = document.getElementById("test-review");
 const testRestartButton = document.getElementById("test-restart");
 
 let activeScreen = "menu";
@@ -49,6 +50,7 @@ let testCorrectCount = 0;
 let testStartTime = 0;
 let testElapsedMs = 0;
 let testTimerId = null;
+let testHistory = [];
 
 function normalizeMinutes(totalMinutes) {
   return ((totalMinutes % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
@@ -212,11 +214,13 @@ function startTest() {
   testQuestionIndex = 0;
   testCorrectCount = 0;
   testElapsedMs = 0;
+  testHistory = [];
   testStartTime = performance.now();
   testResults.hidden = true;
   testQuiz.hidden = false;
   testFeedback.textContent = "";
   testFeedback.className = "feedback";
+  testReview.innerHTML = "";
   clearAnswerForm(testForm);
   updateTestQuestion();
   startTestTimer();
@@ -255,9 +259,26 @@ function finishTest() {
   testAccuracy.textContent = `Accuracy: ${accuracyValue}%`;
   testTotalTime.textContent = `Time spent: ${formatSeconds(testElapsedMs)}s`;
   testSummary.textContent = `${testCorrectCount} out of ${TEST_QUESTION_COUNT} answers were correct.`;
+  renderTestReview();
   testTimer.textContent = `Time: ${formatSeconds(testElapsedMs)}s`;
   testQuiz.hidden = true;
   testResults.hidden = false;
+}
+
+function renderTestReview() {
+  testReview.innerHTML = testHistory.map((entry) => {
+    const statusClass = entry.isCorrect ? "is-correct" : "is-incorrect";
+    const statusLabel = entry.isCorrect ? "Correct" : "Incorrect";
+
+    return `
+      <article class="review-item ${statusClass}">
+        <p class="review-question">Question ${entry.questionNumber}</p>
+        <p class="review-line">Your answer: ${entry.answerText}</p>
+        <p class="review-line">Correct answer: ${entry.correctText}</p>
+        <p class="review-status">${statusLabel}</p>
+      </article>
+    `;
+  }).join("");
 }
 
 function formatSeconds(milliseconds) {
@@ -319,6 +340,14 @@ testForm.addEventListener("submit", (event) => {
 
   const correctTime = formatTime(testMinutes);
   const isCorrect = answer.hours12 === correctTime.hours12 && answer.minutes === correctTime.minutes;
+  const answerText = `${answer.hours12}:${String(answer.minutes).padStart(2, "0")}`;
+
+  testHistory.push({
+    questionNumber: testQuestionIndex + 1,
+    answerText,
+    correctText: correctTime.time,
+    isCorrect,
+  });
 
   if (isCorrect) {
     testCorrectCount += 1;
